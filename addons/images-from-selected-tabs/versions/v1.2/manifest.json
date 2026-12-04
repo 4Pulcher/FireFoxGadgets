@@ -1,0 +1,44 @@
+{
+  "manifest_version": 2,
+  "name": "Images from Selected Tabs",
+  "version": "1.2",
+  "description": "Download all images (including linked full-size ones) from the tabs you have selected. Queued runs.",
+  "permissions": [
+    "tabs",
+    "downloads",
+    "<all_urls>",
+    "storage"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "images-from-selected-tabs@aliisin.example"
+    }
+  },
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "96": "icon-96.png"
+  },
+  "browser_action": {
+    "default_title": "Images from Selected Tabs",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png",
+      "96": "icon-96.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
