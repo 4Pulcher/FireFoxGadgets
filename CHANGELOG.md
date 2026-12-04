@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to the add-ons in this repository. Each add-on is versioned
+independently in its `manifest.json`.
+
+## [copy-links-in-selection]
+
+### 1.1
+- Initial released version.
+- Right-click menu item and popup to copy all links inside the current page
+  selection.
+- Plain-text or Markdown output, optional sorting.
+- Toolbar icons.
+
+## [open-links-in-selection]
+
+### 1.8
+- Opens every link inside the page selection in background tabs.
+- Live badge progress, ETA, error counting.
+- New tabs are anchored next to the previous one in the window that was
+  focused when Start was pressed (tabs no longer scatter to other windows).
+- Configurable delay and max tabs (up to 9999).
+- Diagnostics report (created tabs, locations, last create error).
+- Versions 1.2 - 1.7: incremental fixes for tab pacing, selection snapshotting
+  and progress reporting.
+
+## [toggle-autoscroll]
+
+### 1.1
+- Initial released version.
+- Smooth `requestAnimationFrame` auto-scroll, speed set in viewports per
+  second, Start/Stop from the popup, badge while running, auto-stop at page
+  bottom.
+- Toolbar icons.
+
+## [image-harvester]
+
+### 1.3
+- **Run queue:** every Start click captures the current tab and its settings
+  and runs sequentially after the previous run. "Stop all" cancels the current
+  run and clears the queue; "Clear waiting queue" removes only waiting runs.
+- Each queued run keeps its own settings and its own download folder.
+
+### 1.2
+- Icons added (16/32/48/96 px).
+- Configurable delay between downloads (seconds).
+
+### 1.1
+- Options: link depth (0-4), max pages per level, same-origin restriction,
+  linked (full-size) images.
+- Live progress and badge.
+
+### 1.0
+- Initial release: recursive image crawler starting from the current page.
+
+## [images-from-selected-tabs]
+
+### 1.2
+- Hardened start handling: the background always answers, errors are shown in
+  the popup.
+- Per-tab fallback image collector injected when the content script is not
+  reachable.
+- "Reset dedupe" button to clear the download-deduplication memory.
+- Skips privileged (about:/chrome:) tabs.
+
+### 1.1
+- Icons added (16/32/48/96 px).
+- Run queue: Start captures the highlighted-tab selection and queues a run;
+  runs execute sequentially, per-run dedupe via a global seen-set.
+- Stop all / Clear waiting queue buttons.
+
+### 1.0
+- Initial release: harvest embedded and linked images from Ctrl+click-selected
+  tabs.
