@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Images from Selected Tabs",
+  "version": "1.0",
+  "description": "Download all images (including linked full-size ones) from the tabs you have selected (Ctrl+click), with a configurable delay between downloads.",
+  "permissions": ["tabs", "downloads", "storage", "<all_urls>"],
+  "background": { "scripts": ["background.js"] },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }],
+  "browser_action": {
+    "default_title": "Images from Selected Tabs",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "images-from-selected-tabs@aliisin.example", "strict_min_version": "91.0" }
+  }
+}
