@@ -5,6 +5,12 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.2
+- New per-tree button "Get title (from <title>)": fetches each selected
+  bookmark's page and derives a new title from its <title> element.
+  The new title shows as a pending change (old struck through, new in green)
+  and is applied on SAVE.
+
 ### 1.1
 - SAVE now logs every operation as it happens (deleted/updated title, with a
   [n/total] progress counter) and the SAVE button shows "Saving x/y...".

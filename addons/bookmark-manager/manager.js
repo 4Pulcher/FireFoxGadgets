@@ -61,6 +61,7 @@ function nonPreferredIds(items) {
 let root = null;                    // in-memory bookmark tree
 const deletedIds = new Set();       // pending deletes
 const urlUpdates = new Map();      // id -> new url (pending)
+const titleUpdates = new Map();    // id -> new title (pending)
 let checking = false;
 let saving = false;
 
@@ -91,6 +92,7 @@ async function loadTree() {
   root = tree[0] ? toModel(tree[0], null) : null;
   deletedIds.clear();
   urlUpdates.clear();
+  titleUpdates.clear();
 }
 
 // walk all leaf bookmark nodes (not deleted)
@@ -118,7 +120,7 @@ function setChecked(n, val) {
 function render() {
   renderPane($("url-tree"), "url");
   renderPane($("uri-tree"), "uri");
-  const pending = deletedIds.size + urlUpdates.size;
+  const pending = deletedIds.size + urlUpdates.size + titleUpdates.size;
   $("save").textContent = pending > 0 ? "SAVE (" + pending + " pending)" : "SAVE";
 }
 
@@ -152,7 +154,19 @@ function renderNode(ul, node, pane) {
     cb.addEventListener("click", () => { node.checked = cb.checked; });
     label.appendChild(cb);
     const title = document.createElement("span");
-    title.textContent = node.title || "(no title)";
+    if (titleUpdates.has(node.id)) {
+      title.innerHTML = "";
+      const old = document.createElement("span");
+      old.className = "old-url";
+      old.textContent = node.title || "(no title)";
+      const nw = document.createElement("span");
+      nw.className = "new-url";
+      nw.textContent = " \u2192 " + titleUpdates.get(node.id);
+      title.appendChild(old);
+      title.appendChild(nw);
+    } else {
+      title.textContent = node.title || "(no title)";
+    }
     label.appendChild(title);
     if (urlUpdates.has(node.id)) {
       const old = document.createElement("span");
@@ -217,6 +231,7 @@ function deleteSelected(pane) {
     if (item.checked && paneFilter(item) === pane) {
       deletedIds.add(item.id);
       urlUpdates.delete(item.id);
+      titleUpdates.delete(item.id);
       item.checked = false;
       n++;
     }
@@ -257,6 +272,46 @@ async function checkSelected(pane) {
   render();
 }
 
+async function getTitles(pane) {
+  if (checking || saving) return;
+  const targets = [];
+  eachItem(n => { if (n.checked && paneFilter(n) === pane) targets.push(n); });
+  if (targets.length === 0) { logLine("Nothing selected to get titles for.", "err"); return; }
+  checking = true;
+  busy(true);
+  logLine("Getting titles for " + targets.length + " bookmark(s)...");
+  for (const n of targets) {
+    const url = urlUpdates.get(n.id) || n.url;
+    if (!/^https?:/i.test(url)) {
+      logLine("\u2717 " + (n.title || url) + ": cannot fetch a title from this URI", "err");
+      continue;
+    }
+    try {
+      const res = await fetch(url, { credentials: "omit", redirect: "follow" });
+      const html = await res.text();
+      const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      let t = m ? m[1] : "";
+      // basic entity decoding
+      t = t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+           .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ")
+           .replace(/\s+/g, " ").trim();
+      if (t) {
+        titleUpdates.set(n.id, t);
+        logLine("\u2713 " + (n.title || url) + ":  \u2192  " + t, "ok");
+      } else {
+        logLine("\u2013 " + url + ": no <title> found");
+      }
+    } catch (e) {
+      logLine("\u2717 " + url + ": " + (e.message || e), "err");
+    }
+    await new Promise(r => setTimeout(r, 200));
+  }
+  logLine("Title fetching finished. Changes are pending until SAVE.");
+  checking = false;
+  busy(false);
+  render();
+}
+
 async function save() {
   if (checking) { logLine("Still checking, wait until done.", "err"); return; }
   if (saving) return;
@@ -265,7 +320,8 @@ async function save() {
   setButtonsEnabled(false);
   const delIds = [...deletedIds];
   const updEntries = [...urlUpdates.entries()];
-  const total = delIds.length + updEntries.length;
+  const titleEntries = [...titleUpdates.entries()];
+  const total = delIds.length + updEntries.length + titleEntries.length;
   let done = 0, errCount = 0;
   logLine("SAVE started: " + total + " change(s) to apply.");
 
@@ -294,6 +350,19 @@ async function save() {
     $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
   }
 
+  for (const [id, title] of titleEntries) {
+    const t = titleOf(id);
+    try {
+      await browser.bookmarks.update(id, { title });
+      done++;
+      logLine("\u2713 [" + done + "/" + total + "] retitled: " + t + "  \u2192  " + title, "ok");
+    } catch (e) {
+      errCount++;
+      logLine("\u2717 [" + (done + errCount) + "/" + total + "] retitle failed (" + t + "): " + (e.message || e), "err");
+    }
+    $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
+  }
+
   logLine("SAVE finished: " + done + " applied, " + errCount + " error(s).", errCount ? "err" : "ok");
   await loadTree();
   render();
@@ -314,7 +383,7 @@ function titleOf(id) {
 function setButtonsEnabled(on) {
   for (const id of ["url-select-doubles", "uri-select-doubles", "url-delete-selected",
                    "uri-delete-selected", "url-check-selected", "uri-check-selected",
-                   "save", "reload", "cancel"]) {
+                   "url-get-title", "uri-get-title", "save", "reload", "cancel"]) {
     $(id).disabled = !on;
   }
 }
@@ -339,6 +408,8 @@ $("url-delete-selected").addEventListener("click", () => deleteSelected("url"));
 $("uri-delete-selected").addEventListener("click", () => deleteSelected("uri"));
 $("url-check-selected").addEventListener("click", () => checkSelected("url"));
 $("uri-check-selected").addEventListener("click", () => checkSelected("uri"));
+$("url-get-title").addEventListener("click", () => getTitles("url"));
+$("uri-get-title").addEventListener("click", () => getTitles("uri"));
 $("save").addEventListener("click", save);
 $("reload").addEventListener("click", reloadAll);
 $("cancel").addEventListener("click", cancelTab);

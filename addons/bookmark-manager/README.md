@@ -1,4 +1,4 @@
-# Bookmark Manager (v1.0)
+# Bookmark Manager (v1.2)
 
 Clean up your bookmarks in a dedicated manager tab. Nothing is modified
 until you press SAVE.
@@ -24,6 +24,7 @@ folder has a checkbox that selects all items inside it.
   order: `https` over `http`, then `www.domain.X` or plain `domain.X` over
   other subdomains, then the shorter URL.
 - **Delete selected**: marks the selected bookmarks for deletion (strikethrough).
+- **Get title (from <title>)**: fetches each selected bookmark's page and takes its title from the <title> element. The new title becomes a pending change, applied on SAVE.
 - **Check selected**: fetches each selected URL following redirects and
   records where it really leads (e.g. `pornpics.com` becomes
   `https://www.pornpics.com`, `gmail.com` becomes
