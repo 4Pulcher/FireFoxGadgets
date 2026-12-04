@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Bookmark Manager",
-  "version": "1.6",
+  "version": "1.6.1",
   "description": "Open a manager tab: view all bookmarks as trees, select duplicates (prefers HTTPS and www/apex domains), delete them, resolve redirects, and apply changes only when you Save.",
   "permissions": [
     "bookmarks",
@@ -10,7 +10,12 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "bookmark-manager@aliisin.example"
+      "id": "bookmark-manager@aliisin.example",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "icons": {

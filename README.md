@@ -68,6 +68,14 @@ This writes all 24 PNGs directly into the add-on folders. Run it once before
 loading an add-on, or the manifest will point at missing icon files
 (Firefox still loads the add-on, but shows a generic icon).
 
+## Data collection
+
+Every add-on declares Firefox's built-in data collection consent in its
+manifest: `browser_specific_settings.gecko.data_collection_permissions` with
+`required: ["none"]`. None of these add-ons collect or transmit any data;
+everything stays in the local browser. For details see the
+[Firefox built-in consent documentation](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/).
+
 ## Versioning
 
 Each add-on has its own `major.minor` version in its `manifest.json`, bumped

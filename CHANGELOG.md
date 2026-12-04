@@ -5,6 +5,11 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.6.1
+- Adopted the Firefox built-in data collection consent system: the
+  manifest now declares `data_collection_permissions: { required: ["none"] }`.
+  These add-ons collect and transmit no data at all.
+
 ### 1.6
 - The top-right status box now shows live task progress
   ("Task: n/total .. checking / getting titles / saving") during
@@ -54,6 +59,11 @@ independently in its `manifest.json`.
 
 ## [copy-links-in-selection]
 
+### 1.1.1
+- Adopted the Firefox built-in data collection consent system: the
+  manifest now declares `data_collection_permissions: { required: ["none"] }`.
+  These add-ons collect and transmit no data at all.
+
 ### 1.1
 - Initial released version.
 - Right-click menu item and popup to copy all links inside the current page
@@ -62,6 +72,11 @@ independently in its `manifest.json`.
 - Toolbar icons.
 
 ## [open-links-in-selection]
+
+### 1.8.1
+- Adopted the Firefox built-in data collection consent system: the
+  manifest now declares `data_collection_permissions: { required: ["none"] }`.
+  These add-ons collect and transmit no data at all.
 
 ### 1.8
 - Opens every link inside the page selection in background tabs.
@@ -75,6 +90,11 @@ independently in its `manifest.json`.
 
 ## [toggle-autoscroll]
 
+### 1.1.1
+- Adopted the Firefox built-in data collection consent system: the
+  manifest now declares `data_collection_permissions: { required: ["none"] }`.
+  These add-ons collect and transmit no data at all.
+
 ### 1.1
 - Initial released version.
 - Smooth `requestAnimationFrame` auto-scroll, speed set in viewports per
@@ -83,6 +103,11 @@ independently in its `manifest.json`.
 - Toolbar icons.
 
 ## [image-harvester]
+
+### 1.3.1
+- Adopted the Firefox built-in data collection consent system: the
+  manifest now declares `data_collection_permissions: { required: ["none"] }`.
+  These add-ons collect and transmit no data at all.
 
 ### 1.3
 - **Run queue:** every Start click captures the current tab and its settings
@@ -103,6 +128,11 @@ independently in its `manifest.json`.
 - Initial release: recursive image crawler starting from the current page.
 
 ## [images-from-selected-tabs]
+
+### 1.2.1
+- Adopted the Firefox built-in data collection consent system: the
+  manifest now declares `data_collection_permissions: { required: ["none"] }`.
+  These add-ons collect and transmit no data at all.
 
 ### 1.2
 - Hardened start handling: the background always answers, errors are shown in

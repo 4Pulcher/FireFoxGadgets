@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Images from Selected Tabs",
-  "version": "1.2",
+  "version": "1.2.1",
   "description": "Download all images (including linked full-size ones) from the tabs you have selected. Queued runs.",
   "permissions": [
     "tabs",
@@ -11,7 +11,12 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "images-from-selected-tabs@aliisin.example"
+      "id": "images-from-selected-tabs@aliisin.example",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "icons": {

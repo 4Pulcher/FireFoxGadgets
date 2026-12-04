@@ -1,11 +1,30 @@
 {
   "manifest_version": 2,
   "name": "Open Links in Selection",
-  "version": "1.8",
+  "version": "1.8.1",
   "description": "Open all page links inside a selection in new tabs, spaced by a configurable delay. Tabs open side by side, always in the same window, even if you switch windows while it runs.",
-  "permissions": ["menus", "tabs", "storage", "<all_urls>"],
-  "background": { "scripts": ["background.js"] },
-  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }],
+  "permissions": [
+    "menus",
+    "tabs",
+    "storage",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "icons": {
     "16": "icon-16.png",
     "32": "icon-32.png",
@@ -23,6 +42,14 @@
     }
   },
   "browser_specific_settings": {
-    "gecko": { "id": "open-links-in-selection@aliisin.example", "strict_min_version": "91.0" }
+    "gecko": {
+      "id": "open-links-in-selection@aliisin.example",
+      "strict_min_version": "91.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
   }
 }
