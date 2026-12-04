@@ -5,7 +5,7 @@ JavaScript with no build step and no external dependencies.
 
 | Add-on | Current version | What it does |
 |---|---|---|
-| [bookmark-manager](addons/bookmark-manager) | 1.2 | Clean up bookmarks in a manager tab: select/delete duplicates, resolve redirects, apply only on Save |
+| [bookmark-manager](addons/bookmark-manager) | 1.3 | Clean up bookmarks in a manager tab: select/delete duplicates, resolve redirects, apply only on Save |
 | [copy-links-in-selection](addons/copy-links-in-selection) | 1.1 | Copy all links inside the text you have selected, as plain text or Markdown |
 | [open-links-in-selection](addons/open-links-in-selection) | 1.8 | Open every link inside your selection in background tabs, with pacing, anchoring and live progress |
 | [toggle-autoscroll](addons/toggle-autoscroll) | 1.1 | Smooth auto-scroll at a configurable speed, start/stop from the popup |

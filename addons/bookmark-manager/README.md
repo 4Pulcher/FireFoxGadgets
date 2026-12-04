@@ -1,4 +1,4 @@
-# Bookmark Manager (v1.2)
+# Bookmark Manager (v1.3)
 
 Clean up your bookmarks in a dedicated manager tab. Nothing is modified
 until you press SAVE.
@@ -25,7 +25,7 @@ folder has a checkbox that selects all items inside it.
   other subdomains, then the shorter URL.
 - **Delete selected**: marks the selected bookmarks for deletion (strikethrough).
 - **Get title (from <title>)**: fetches each selected bookmark's page and takes its title from the <title> element. The new title becomes a pending change, applied on SAVE.
-- **Check selected**: fetches each selected URL following redirects and
+- **Check & select dead**: fetches each selected URL following redirects and
   records where it really leads (e.g. `pornpics.com` becomes
   `https://www.pornpics.com`, `gmail.com` becomes
   `https://mail.google.com/mail/u/0/#inbox`). If the destination differs, the

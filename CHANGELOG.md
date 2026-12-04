@@ -5,6 +5,12 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.3
+- "Check selected" is now "Check & select dead": bookmarks whose URL no
+  longer exists (HTTP 404/410/451 or unreachable) stay selected so
+  "Delete selected" can remove them; live bookmarks are unselected after
+  being checked. Summary line reports alive vs dead counts.
+
 ### 1.2
 - New per-tree button "Get title (from <title>)": fetches each selected
   bookmark's page and derives a new title from its <title> element.

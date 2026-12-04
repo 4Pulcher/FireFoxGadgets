@@ -241,7 +241,7 @@ function deleteSelected(pane) {
 }
 
 async function checkSelected(pane) {
-  if (checking) return;
+  if (checking || saving) return;
   const targets = [];
   eachItem(n => {
     if (n.checked && paneFilter(n) === pane) targets.push(n);
@@ -249,24 +249,37 @@ async function checkSelected(pane) {
   if (targets.length === 0) { logLine("Nothing selected to check.", "err"); return; }
   checking = true;
   busy(true);
-  logLine("Checking " + targets.length + " URL(s)... following redirects.");
+  let dead = 0, alive = 0;
+  logLine("Checking " + targets.length + " URL(s)... following redirects. Dead URLs stay selected.");
   for (const n of targets) {
     const orig = urlUpdates.get(n.id) || n.url;
     try {
       const res = await fetch(orig, { credentials: "omit", redirect: "follow" });
       const final = res.url || orig;
-      if (final !== orig) {
+      const gone = res.status === 404 || res.status === 410 || res.status === 451;
+      if (gone) {
+        n.checked = true; // dead: keep it selected so Delete selected can remove it
+        dead++;
+        logLine("\u2717 DEAD (HTTP " + res.status + ") " + (n.title || orig) + ": " + orig + "  [kept selected]", "err");
+      } else if (final !== orig) {
+        n.checked = false; // alive: resolved, no longer needs attention
         urlUpdates.set(n.id, final);
-        logLine("\u2713 " + (n.title || orig) + ": " + orig + "  \u2192  " + final, "ok");
+        alive++;
+        logLine("\u2713 " + (n.title || orig) + ": " + orig + "  \u2192  " + final + "  [unselected]", "ok");
       } else {
-        logLine("\u2013 " + (n.title || orig) + ": unchanged (" + res.status + ")");
+        n.checked = false;
+        alive++;
+        logLine("\u2013 " + (n.title || orig) + ": unchanged (" + res.status + ")  [unselected]");
       }
     } catch (e) {
-      logLine("\u2717 " + orig + ": " + (e.message || e), "err");
+      // network/DNS error: the URL cannot be reached at all -> treat as dead
+      n.checked = true;
+      dead++;
+      logLine("\u2717 DEAD (unreachable) " + orig + ": " + (e.message || e) + "  [kept selected]", "err");
     }
     await new Promise(r => setTimeout(r, 200));
   }
-  logLine("Check finished. Changes are pending until SAVE.");
+  logLine("Check finished: " + alive + " alive, " + dead + " dead (still selected). Changes are pending until SAVE.");
   checking = false;
   busy(false);
   render();
