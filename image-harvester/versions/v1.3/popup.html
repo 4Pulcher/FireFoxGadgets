@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><style>
+body{font-family:sans-serif;width:320px;margin:12px}
+h2{font-size:14px;margin:0 0 10px}
+label{display:block;margin:8px 0 3px;font-size:12px}
+input[type=number]{width:100%}
+input[type=checkbox]{width:auto}
+button{margin-top:10px;padding:6px 4px;border:none;border-radius:4px;color:#fff}
+#start{width:100%;background:#3aa757}
+#stop,#clearq{width:49%;font-size:11px;background:#d94a4a}
+#clearq{background:#555}
+#progress{font-size:12px;margin-top:8px;min-height:2.2em;word-break:break-word}
+</style></head>
+<body>
+  <h2>Image Harvester</h2>
+  <label>Link depth (0 = current page only, 2 = also pages of pages)</label>
+  <input id="depth" type="number" min="0" max="4" value="2">
+  <label>Max pages per level</label>
+  <input id="maxPages" type="number" min="1" max="200" value="25">
+  <label><input type="checkbox" id="sameOrigin" checked> Only follow links on the same site</label>
+  <label><input type="checkbox" id="linkedImages" checked> Also download linked (full-size) images</label>
+  <label>Wait between downloads (seconds, 0 = no wait)</label>
+  <input id="downloadDelay" type="number" min="0" max="60" step="0.5" value="2">
+  <button id="start">Start</button>
+  <div><button id="stop">Stop all</button><button id="clearq">Clear waiting queue</button></div>
+  <p id="progress"></p>
+  <script src="popup.js"></script>
+</body>
+</html>

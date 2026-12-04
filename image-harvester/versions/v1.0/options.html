@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Image Harvester Options</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:2em}label{display:block;margin:1em 0 .3em}input{width:100%}button{margin-top:1em;padding:.4em 1.5em}</style>
+</head>
+<body>
+  <h2>Image Harvester</h2>
+  <label>How deep to follow links (1 = linked pages only, 2 = also their links, ...)</label>
+  <input id="depth" type="number" min="0" max="4" value="2">
+  <label>Maximum number of pages to scan per level</label>
+  <input id="maxPages" type="number" min="1" max="200" value="25">
+  <label>Only follow links on the same website (same hostname)</label>
+  <input id="sameOrigin" type="checkbox" checked>
+  <label>Also download images that are links (e.g. thumbnails linking to full-size images)</label>
+  <input id="linkedImages" type="checkbox" checked>
+  <button id="save">Save</button>
+  <p id="status"></p>
+  <script src="options.js"></script>
+</body>
+</html>
