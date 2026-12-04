@@ -5,6 +5,11 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.1
+- SAVE now logs every operation as it happens (deleted/updated title, with a
+  [n/total] progress counter) and the SAVE button shows "Saving x/y...".
+- All buttons are disabled while saving to prevent double-saves.
+
 ### 1.0
 - Initial release.
 - Toolbar icon opens a manager tab: logo, title and version header.

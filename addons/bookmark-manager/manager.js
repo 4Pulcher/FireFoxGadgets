@@ -62,6 +62,7 @@ let root = null;                    // in-memory bookmark tree
 const deletedIds = new Set();       // pending deletes
 const urlUpdates = new Map();      // id -> new url (pending)
 let checking = false;
+let saving = false;
 
 const $ = id => document.getElementById(id);
 
@@ -258,20 +259,64 @@ async function checkSelected(pane) {
 
 async function save() {
   if (checking) { logLine("Still checking, wait until done.", "err"); return; }
+  if (saving) return;
+  saving = true;
   busy(true);
-  let okCount = 0, errCount = 0;
-  for (const id of deletedIds) {
-    try { await browser.bookmarks.remove(id); okCount++; }
-    catch (e) { errCount++; logLine("\u2717 delete " + id + ": " + (e.message || e), "err"); }
+  setButtonsEnabled(false);
+  const delIds = [...deletedIds];
+  const updEntries = [...urlUpdates.entries()];
+  const total = delIds.length + updEntries.length;
+  let done = 0, errCount = 0;
+  logLine("SAVE started: " + total + " change(s) to apply.");
+
+  for (const id of delIds) {
+    const title = titleOf(id);
+    try {
+      await browser.bookmarks.remove(id);
+      done++;
+      logLine("\u2713 [" + done + "/" + total + "] deleted: " + title, "ok");
+    } catch (e) {
+      errCount++;
+      logLine("\u2717 [" + (done + 1) + "/" + total + "] delete failed (" + title + "): " + (e.message || e), "err");
+    }
+    $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
   }
-  for (const [id, url] of urlUpdates) {
-    try { await browser.bookmarks.update(id, { url }); okCount++; }
-    catch (e) { errCount++; logLine("\u2717 update " + id + ": " + (e.message || e), "err"); }
+  for (const [id, url] of updEntries) {
+    const title = titleOf(id);
+    try {
+      await browser.bookmarks.update(id, { url });
+      done++;
+      logLine("\u2713 [" + done + "/" + total + "] updated: " + title + " \u2192 " + url, "ok");
+    } catch (e) {
+      errCount++;
+      logLine("\u2717 [" + (done + errCount) + "/" + total + "] update failed (" + title + "): " + (e.message || e), "err");
+    }
+    $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
   }
-  logLine("SAVE applied: " + okCount + " change(s) written, " + errCount + " error(s).", errCount ? "err" : "ok");
+
+  logLine("SAVE finished: " + done + " applied, " + errCount + " error(s).", errCount ? "err" : "ok");
   await loadTree();
   render();
+  setButtonsEnabled(true);
+  saving = false;
   busy(false);
+}
+
+function titleOf(id) {
+  let found = null;
+  (function walk(n) {
+    if (n.id === id) { found = n; return; }
+    for (const c of n.children) walk(c);
+  })(root);
+  return found ? (found.title || found.url || id) : id;
+}
+
+function setButtonsEnabled(on) {
+  for (const id of ["url-select-doubles", "uri-select-doubles", "url-delete-selected",
+                   "uri-delete-selected", "url-check-selected", "uri-check-selected",
+                   "save", "reload", "cancel"]) {
+    $(id).disabled = !on;
+  }
 }
 
 async function reloadAll() {
