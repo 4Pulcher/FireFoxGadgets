@@ -242,44 +242,48 @@ function deleteSelected(pane) {
 
 async function checkSelected(pane) {
   if (checking || saving) return;
+  // Test ALL existing bookmarks in this pane, selected or not.
   const targets = [];
-  eachItem(n => {
-    if (n.checked && paneFilter(n) === pane) targets.push(n);
-  });
-  if (targets.length === 0) { logLine("Nothing selected to check.", "err"); return; }
+  eachItem(n => { if (paneFilter(n) === pane) targets.push(n); });
+  if (targets.length === 0) { logLine("Nothing to check in this tree.", "err"); return; }
   checking = true;
   busy(true);
-  let dead = 0, alive = 0;
-  logLine("Checking " + targets.length + " URL(s)... following redirects. Dead URLs stay selected.");
-  for (const n of targets) {
+  let dead = 0, alive = 0, redirects = 0;
+  logLine("Checking all " + targets.length + " " + (pane === "url" ? "URL" : "URI") + " bookmark(s)... redirects become pending URL updates (applied on SAVE); dead ones get selected.");
+  for (let i = 0; i < targets.length; i++) {
+    const n = targets[i];
     const orig = urlUpdates.get(n.id) || n.url;
+    if (!/^https?:/i.test(orig)) {
+      logLine("[" + (i + 1) + "/" + targets.length + "] \u2013 " + (n.title || orig) + ": not fetchable, skipped");
+      continue;
+    }
     try {
       const res = await fetch(orig, { credentials: "omit", redirect: "follow" });
       const final = res.url || orig;
       const gone = res.status === 404 || res.status === 410 || res.status === 451;
       if (gone) {
-        n.checked = true; // dead: keep it selected so Delete selected can remove it
+        n.checked = true; // dead: select it so Delete selected can remove it
         dead++;
-        logLine("\u2717 DEAD (HTTP " + res.status + ") " + (n.title || orig) + ": " + orig + "  [kept selected]", "err");
+        logLine("[" + (i + 1) + "/" + targets.length + "] \u2717 DEAD (HTTP " + res.status + ") " + (n.title || orig) + ": " + orig + "  [selected]", "err");
       } else if (final !== orig) {
-        n.checked = false; // alive: resolved, no longer needs attention
-        urlUpdates.set(n.id, final);
+        n.checked = false;
+        urlUpdates.set(n.id, final); // redirect: pending URL replacement, applied on SAVE
+        redirects++;
         alive++;
-        logLine("\u2713 " + (n.title || orig) + ": " + orig + "  \u2192  " + final + "  [unselected]", "ok");
+        logLine("[" + (i + 1) + "/" + targets.length + "] \u2713 " + (n.title || orig) + ": " + orig + "  \u2192  " + final, "ok");
       } else {
         n.checked = false;
         alive++;
-        logLine("\u2013 " + (n.title || orig) + ": unchanged (" + res.status + ")  [unselected]");
       }
     } catch (e) {
       // network/DNS error: the URL cannot be reached at all -> treat as dead
       n.checked = true;
       dead++;
-      logLine("\u2717 DEAD (unreachable) " + orig + ": " + (e.message || e) + "  [kept selected]", "err");
+      logLine("[" + (i + 1) + "/" + targets.length + "] \u2717 DEAD (unreachable) " + orig + ": " + (e.message || e) + "  [selected]", "err");
     }
     await new Promise(r => setTimeout(r, 200));
   }
-  logLine("Check finished: " + alive + " alive, " + dead + " dead (still selected). Changes are pending until SAVE.");
+  logLine("Check finished: " + alive + " alive (" + redirects + " with redirect), " + dead + " dead (selected). Pending changes are applied on SAVE.");
   checking = false;
   busy(false);
   render();

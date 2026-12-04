@@ -5,6 +5,13 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.4
+- "Check" now tests ALL bookmarks in the tree (selected or not):
+  redirects become pending URL replacements (applied on SAVE), dead URLs
+  (404/410/451 or unreachable) get selected, live ones unselected.
+  Per-item [n/total] progress in the log; summary reports alive/redirects/dead.
+  Non-fetchable URIs (place:, about:, ...) are skipped and logged.
+
 ### 1.3
 - "Check selected" is now "Check & select dead": bookmarks whose URL no
   longer exists (HTTP 404/410/451 or unreachable) stay selected so
