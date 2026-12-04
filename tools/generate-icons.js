@@ -234,16 +234,32 @@ const DESIGNS = {
 };
 
 // ---------- main ----------
+// Walks the addons tree and writes icons into EVERY directory whose
+// manifest.json references icon files: the add-on root and all versions/.
 let count = 0;
-for (const name of Object.keys(DESIGNS)) {
-  const dir = path.join(ADDONS_DIR, name);
-  if (!fs.existsSync(dir)) { console.warn("skip (no addon dir):", name); continue; }
+const found = [];
+(function walk(d) {
+  const entries = fs.readdirSync(d, { withFileTypes: true });
+  if (fs.existsSync(path.join(d, "manifest.json"))) found.push(d);
+  for (const e of entries) if (e.isDirectory()) walk(path.join(d, e.name));
+})(ADDONS_DIR);
+for (const dir of found) {
+  let iconsRef = null;
+  try {
+    const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
+    iconsRef = m.icons || (m.browser_action && m.browser_action.default_icon);
+  } catch (e) { continue; }
+  if (!iconsRef) continue;
+  const rel = path.relative(ADDONS_DIR, dir);
+  const addonName = rel.split(path.sep)[0];
+  const design = DESIGNS[addonName];
+  if (!design) { console.warn("no icon design for", addonName); continue; }
   for (const size of SIZES) {
     const c = makeCanvas(size);
-    DESIGNS[name](c);
+    design(c);
     fs.writeFileSync(path.join(dir, `icon-${size}.png`), encodePNG(c, size));
     count++;
   }
-  console.log(`icons for ${name}: ${SIZES.join(", ")} px`);
+  console.log(`icons for ${addonName} -> ${rel}`);
 }
 console.log(`done, ${count} PNGs written.`);

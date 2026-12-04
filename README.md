@@ -19,8 +19,12 @@ folder as a temporary add-on, zip it, or sign it, without any build tooling.
 
 ```
 addons/
-  <name>/            one folder per add-on (manifest.json + sources)
+  <name>/            latest version of the add-on (manifest.json + sources)
+    README.md        usage, options, permissions
+    VERSIONS.md      every released version, with per-version notes
     icon-16.png ...  generated icons (see below)
+    versions/
+      vX.Y.Z/        every released version in its own, self-contained directory
 tools/
   generate-icons.js  regenerates every icon PNG (pure Node.js)
 CHANGELOG.md         version history for every add-on
@@ -64,7 +68,7 @@ packages). After cloning or changing a design, run:
 node tools/generate-icons.js
 ```
 
-This writes all 24 PNGs directly into the add-on folders. Run it once before
+This writes the PNGs into every directory whose manifest references icons, including all `versions/` subdirectories. Run it once before
 loading an add-on, or the manifest will point at missing icon files
 (Firefox still loads the add-on, but shows a generic icon).
 
