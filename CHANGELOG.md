@@ -5,6 +5,11 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.6
+- The top-right status box now shows live task progress
+  ("Task: n/total .. checking / getting titles / saving") during
+  Check all, Get title and SAVE.
+
 ### 1.5
 - SAVE log lines now use the explicit format "Action n/total: <verb> ..."
   (deleted / updated URL / retitled), with failures marked FAILED.

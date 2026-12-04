@@ -77,7 +77,15 @@ function logLine(text, cls) {
 }
 
 function busy(on) {
+  $("busy").textContent = "working...";
   $("busy").style.display = on ? "block" : "none";
+}
+
+// top-right status: "Task: 3/42 .. checking"
+function busyTask(cur, tot, label) {
+  const b = $("busy");
+  b.style.display = "block";
+  b.textContent = "Task: " + cur + "/" + tot + " .. " + label;
 }
 
 // ---------------- model ----------------
@@ -281,6 +289,7 @@ async function checkSelected(pane) {
       dead++;
       logLine("[" + (i + 1) + "/" + targets.length + "] \u2717 DEAD (unreachable) " + orig + ": " + (e.message || e) + "  [selected]", "err");
     }
+    busyTask(i + 1, targets.length, "checking");
     await new Promise(r => setTimeout(r, 200));
   }
   logLine("Check finished: " + alive + " alive (" + redirects + " with redirect), " + dead + " dead (selected). Pending changes are applied on SAVE.");
@@ -297,7 +306,8 @@ async function getTitles(pane) {
   checking = true;
   busy(true);
   logLine("Getting titles for " + targets.length + " bookmark(s)...");
-  for (const n of targets) {
+  for (let i = 0; i < targets.length; i++) {
+    const n = targets[i];
     const url = urlUpdates.get(n.id) || n.url;
     if (!/^https?:/i.test(url)) {
       logLine("\u2717 " + (n.title || url) + ": cannot fetch a title from this URI", "err");
@@ -321,6 +331,7 @@ async function getTitles(pane) {
     } catch (e) {
       logLine("\u2717 " + url + ": " + (e.message || e), "err");
     }
+    busyTask(i + 1, targets.length, "getting titles");
     await new Promise(r => setTimeout(r, 200));
   }
   logLine("Title fetching finished. Changes are pending until SAVE.");
@@ -353,6 +364,7 @@ async function save() {
       logLine("Action " + (done + errCount) + "/" + total + ": delete FAILED \"" + title + "\" (" + (e.message || e) + ")", "err");
     }
     $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
+    busyTask(done + errCount, total, "saving");
   }
   for (const [id, url] of updEntries) {
     const title = titleOf(id);
@@ -365,6 +377,7 @@ async function save() {
       logLine("Action " + (done + errCount) + "/" + total + ": update FAILED \"" + title + "\" (" + (e.message || e) + ")", "err");
     }
     $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
+    busyTask(done + errCount, total, "saving");
   }
 
   for (const [id, title] of titleEntries) {
