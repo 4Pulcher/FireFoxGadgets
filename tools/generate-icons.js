@@ -103,6 +103,17 @@ function arrowDown(c, cx, top, bottom, headW, headH, shaftW, col, a) {
   triangle(c, [cx - headW / 2, bottom - headH], [cx + headW / 2, bottom - headH], [cx, bottom], col, a);
 }
 
+
+function star(c, cx, cy, rOut, rIn, col, a) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? rOut : rIn;
+    const ang = -Math.PI / 2 + i * Math.PI / 5;
+    pts.push([cx + r * Math.cos(ang), cy + r * Math.sin(ang)]);
+  }
+  for (let i = 0; i < 10; i++) triangle(c, [cx, cy], pts[i], pts[(i + 1) % 10], col, a);
+}
+
 // ---------- PNG encode ----------
 function crc32(buf) {
   let table = crc32.table;
@@ -202,6 +213,13 @@ const DESIGNS = {
     rect(c, 0.20, 0.50, 0.80, 0.56, WHITE, 0.8);              // divider
     rect(c, 0.44, 0.54, 0.56, 0.72, WHITE, 1);
     triangle(c, [0.28, 0.66], [0.72, 0.66], [0.50, 0.88], WHITE, 1); // down
+  },
+  "bookmark-manager": (c) => {
+    const violet = [0.42, 0.25, 0.75];
+    rect(c, 0, 0, 1, 1, violet, 1);
+    rect(c, 0.34, 0.10, 0.66, 0.68, WHITE, 1);                       // bookmark ribbon
+    triangle(c, [0.34, 0.68], [0.66, 0.68], [0.50, 0.88], WHITE, 1); // pointed tail
+    star(c, 0.50, 0.36, 0.13, 0.055, violet, 1);                     // star cut-out
   },
   "images-from-selected-tabs": (c) => {
     const teal = [0.00, 0.54, 0.54];

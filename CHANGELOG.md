@@ -3,6 +3,21 @@
 All notable changes to the add-ons in this repository. Each add-on is versioned
 independently in its `manifest.json`.
 
+## [bookmark-manager]
+
+### 1.0
+- Initial release.
+- Toolbar icon opens a manager tab: logo, title and version header.
+- URLs (http/https) and URIs (place:, about:, ...) shown as two selectable
+  trees with folder-level select-all.
+- "Select doubles" marks non-preferred duplicate bookmarks: prefers HTTPS,
+  then www.domain.X or plain domain.X over other subdomains; the preferred
+  copy stays unselected.
+- "Delete selected" and "Check selected" (follows redirects and records where
+  the URL really leads).
+- SAVE applies all pending changes; RELOAD discards them; CANCEL closes the tab.
+- Activity log at the bottom.
+
 ## [copy-links-in-selection]
 
 ### 1.1
