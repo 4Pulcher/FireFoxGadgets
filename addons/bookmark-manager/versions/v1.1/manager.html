@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bookmark Manager</title>
+<style>
+:root { --accent: #6a3fbf; }
+* { box-sizing: border-box; }
+body { font-family: sans-serif; margin: 0; padding: 12px; background: #f5f3fa; color: #222; }
+header { display: flex; align-items: center; gap: 12px; padding: 8px 12px;
+         background: #fff; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px; }
+header img { width: 48px; height: 48px; }
+header h1 { font-size: 20px; margin: 0; }
+header .version { color: #777; font-size: 12px; margin-top: 2px; }
+#panes { display: flex; gap: 10px; }
+.pane { flex: 1; background: #fff; border: 1px solid #ddd; border-radius: 8px;
+        display: flex; flex-direction: column; min-width: 0; }
+.pane > h2 { font-size: 14px; margin: 0; padding: 8px 12px; border-bottom: 1px solid #eee;
+             background: var(--accent); color: #fff; border-radius: 8px 8px 0 0; }
+.pane .actions { padding: 8px 12px; border-bottom: 1px solid #eee; display: flex; gap: 8px; flex-wrap: wrap; }
+.pane .actions button { font-size: 12px; padding: 4px 10px; border: 1px solid var(--accent);
+        background: #fff; color: var(--accent); border-radius: 4px; cursor: pointer; }
+.pane .actions button:hover { background: var(--accent); color: #fff; }
+.tree { overflow: auto; max-height: 55vh; padding: 6px 12px; font-size: 13px; }
+ul.nested { list-style: none; padding-left: 18px; margin: 2px 0; }
+li.folder > .label { font-weight: bold; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+li.item > .label { display: flex; align-items: center; gap: 5px; margin: 1px 0; word-break: break-all; }
+li.item.deleted .label { text-decoration: line-through; opacity: 0.55; }
+li.item .url { color: #0b62c4; font-size: 12px; margin-left: 4px; }
+li.item .new-url { color: #1a7f37; font-size: 12px; margin-left: 4px; }
+li.item .old-url { color: #b33; text-decoration: line-through; font-size: 12px; }
+#globalbar { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
+#globalbar button { padding: 8px 24px; font-size: 14px; border: none; border-radius: 6px; cursor: pointer; color: #fff; }
+#save { background: #2e7d32; }
+#reload { background: #555; }
+#cancel { background: #c62828; }
+#globalbar button:disabled { opacity: 0.5; cursor: default; }
+#logpane { background: #fff; border: 1px solid #ddd; border-radius: 8px; }
+#logpane h2 { font-size: 14px; margin: 0; padding: 8px 12px; border-bottom: 1px solid #eee; }
+#log { max-height: 20vh; overflow: auto; padding: 6px 12px; font-family: monospace; font-size: 12px; white-space: pre-wrap; }
+#log .err { color: #c62828; }
+#log .ok { color: #1a7f37; }
+#busy { position: fixed; top: 12px; right: 16px; background: #ffe9a8; border: 1px solid #d9a600;
+        padding: 4px 10px; border-radius: 4px; font-size: 12px; display: none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon-48.png" alt="logo">
+  <div>
+    <h1>Bookmark Manager</h1>
+    <div class="version" id="ver"></div>
+  </div>
+</header>
+
+<div id="panes">
+  <section class="pane" id="urlPane">
+    <h2>URLs (http / https)</h2>
+    <div class="actions">
+      <button id="url-select-doubles">Select doubles</button>
+      <button id="url-delete-selected">Delete selected</button>
+      <button id="url-check-selected">Check selected (follow redirects)</button>
+    </div>
+    <div class="tree" id="url-tree"></div>
+  </section>
+
+  <section class="pane" id="uriPane">
+    <h2>URIs (place:, about:, javascript:, ...)</h2>
+    <div class="actions">
+      <button id="uri-select-doubles">Select doubles</button>
+      <button id="uri-delete-selected">Delete selected</button>
+      <button id="uri-check-selected">Check selected (follow redirects)</button>
+    </div>
+    <div class="tree" id="uri-tree"></div>
+  </section>
+</div>
+
+<div id="globalbar">
+  <button id="save" title="Apply all pending changes to your real bookmarks">SAVE</button>
+  <button id="reload" title="Discard all pending changes and re-read bookmarks">RELOAD</button>
+  <button id="cancel" title="Close this tab without saving">CANCEL</button>
+</div>
+
+<section id="logpane">
+  <h2>Log</h2>
+  <div id="log"></div>
+</section>
+
+<div id="busy">working...</div>
+<script src="manager.js"></script>
+</body>
+</html>
