@@ -5,6 +5,11 @@ independently in its `manifest.json`.
 
 ## [bookmark-manager]
 
+### 1.5
+- SAVE log lines now use the explicit format "Action n/total: <verb> ..."
+  (deleted / updated URL / retitled), with failures marked FAILED.
+  The SAVE button continues to show "Saving x/y..." progress.
+
 ### 1.4
 - "Check" now tests ALL bookmarks in the tree (selected or not):
   redirects become pending URL replacements (applied on SAVE), dead URLs

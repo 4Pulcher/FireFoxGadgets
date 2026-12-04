@@ -340,17 +340,17 @@ async function save() {
   const titleEntries = [...titleUpdates.entries()];
   const total = delIds.length + updEntries.length + titleEntries.length;
   let done = 0, errCount = 0;
-  logLine("SAVE started: " + total + " change(s) to apply.");
+  logLine("SAVE started: " + total + " action(s) to apply.");
 
   for (const id of delIds) {
     const title = titleOf(id);
     try {
       await browser.bookmarks.remove(id);
       done++;
-      logLine("\u2713 [" + done + "/" + total + "] deleted: " + title, "ok");
+      logLine("Action " + done + "/" + total + ": deleted \"" + title + "\"", "ok");
     } catch (e) {
       errCount++;
-      logLine("\u2717 [" + (done + 1) + "/" + total + "] delete failed (" + title + "): " + (e.message || e), "err");
+      logLine("Action " + (done + errCount) + "/" + total + ": delete FAILED \"" + title + "\" (" + (e.message || e) + ")", "err");
     }
     $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
   }
@@ -359,10 +359,10 @@ async function save() {
     try {
       await browser.bookmarks.update(id, { url });
       done++;
-      logLine("\u2713 [" + done + "/" + total + "] updated: " + title + " \u2192 " + url, "ok");
+      logLine("Action " + done + "/" + total + ": updated URL \"" + title + "\" \u2192 " + url, "ok");
     } catch (e) {
       errCount++;
-      logLine("\u2717 [" + (done + errCount) + "/" + total + "] update failed (" + title + "): " + (e.message || e), "err");
+      logLine("Action " + (done + errCount) + "/" + total + ": update FAILED \"" + title + "\" (" + (e.message || e) + ")", "err");
     }
     $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
   }
@@ -372,10 +372,10 @@ async function save() {
     try {
       await browser.bookmarks.update(id, { title });
       done++;
-      logLine("\u2713 [" + done + "/" + total + "] retitled: " + t + "  \u2192  " + title, "ok");
+      logLine("Action " + done + "/" + total + ": retitled \"" + t + "\"  \u2192  " + title, "ok");
     } catch (e) {
       errCount++;
-      logLine("\u2717 [" + (done + errCount) + "/" + total + "] retitle failed (" + t + "): " + (e.message || e), "err");
+      logLine("Action " + (done + errCount) + "/" + total + ": retitle FAILED \"" + t + "\" (" + (e.message || e) + ")", "err");
     }
     $("save").textContent = "Saving " + (done + errCount) + "/" + total + "...";
   }
